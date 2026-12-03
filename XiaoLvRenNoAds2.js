@@ -3,42 +3,43 @@
  * @description 去除开屏广告、首页 banner、个人中心 banner
  * @channel https://github.com/cy2048/QX_Scripts
  * @feedback https://github.com/cy2048/QX_Scripts/issues
- * @version 3.0.0
+ * @version 3.0.1
  * @date 2026-12-04
  * @source 抓包分析：2026-11-30-090930（165 条，小程序 v5.6.0 / 微信 8.0.80）
 ******************************************
-脚本声明:
-1. 本脚本仅用于学习研究，禁止用于商业用途
-2. 本脚本不保证准确性、可靠性、完整性和及时性
-3. 任何个人或组织均可无需经过通知而自由使用
-4. 作者对任何脚本问题概不负责，包括由此产生的任何损失
-5. 如果任何单位或个人认为该脚本可能涉嫌侵犯其权利，应及时通知并提供身份证明、所有权证明，我将在收到认证文件确认后删除
-6. 请勿将本脚本用于商业用途，由此引起的问题与作者无关
+v3.0.1 修正:
+v3.0.0 头部的 7 条规则指向 Scripts/XiaoLvRen/NoAds.js，仓库里没有这个路径，
+QX 拉子资源全部 404 → 报「7 个问题存在于子资源」。本版改为脚本自身真实路径
+/main/XiaoLvRenNoAds2.js，7 条规则全部可用。
+
+使用方法（注意：脚本要配「重写规则」用，不要把 .js 当重写资源配置）:
+方式一（推荐）—— 导入 XiaoLvRenNoAds.snippet 作为重写资源，然后手动加 hostname
+方式二 —— 把下面 [rewrite_local] 与 [mitm] 直接抄进配置文件
 ******************************************
-配置（复制到 QX 配置文件，三处都要有；无需分流规则，全部走重写）:
+配置（复制到 QX 配置文件，三处都要有）:
 
 [mitm]
 hostname = api.yidianlingyi.cn, i.miniyounger.com, report-online.sh.wxgateway.com, static.xzppcd.com, fpp.xzppcd.com
 
 [rewrite_local]
-# 开屏 / 首页 / 个人中心 —— 趣实现聚合 SDK 创意下发（按 adppCs.path 区分页面，同一接口）
-^https?:\/\/api\.yidianlingyi\.cn\/\/adpp\/api\/universalAdQuery url script-response-body https://raw.githubusercontent.com/cy2048/QX_Scripts/main/Scripts/XiaoLvRen/NoAds.js
+# 开屏 / 首页 / 个人中心 —— 趣实现聚合 SDK 创意下发（同上接口，按 adppCs.path 区分页面）
+^https?:\/\/api\.yidianlingyi\.cn\/\/adpp\/api\/universalAdQuery url script-response-body https://raw.githubusercontent.com/cy2048/QX_Scripts/main/XiaoLvRenNoAds2.js
 # 广告曝光回传
-^https?:\/\/api\.yidianlingyi\.cn\/\/adpp\/api\/ad\/exposure url script-response-body https://raw.githubusercontent.com/cy2048/QX_Scripts/main/Scripts/XiaoLvRen/NoAds.js
+^https?:\/\/api\.yidianlingyi\.cn\/\/adpp\/api\/ad\/exposure url script-response-body https://raw.githubusercontent.com/cy2048/QX_Scripts/main/XiaoLvRenNoAds2.js
 # SDK 订阅校验 / 错误上报
-^https?:\/\/i\.miniyounger\.com\/ url script-response-body https://raw.githubusercontent.com/cy2048/QX_Scripts/main/Scripts/XiaoLvRen/NoAds.js
+^https?:\/\/i\.miniyounger\.com\/ url script-response-body https://raw.githubusercontent.com/cy2048/QX_Scripts/main/XiaoLvRenNoAds2.js
 # 微信广告设备指纹遥测
-^https?:\/\/report-online\.sh\.wxgateway\.com\/SdkReport url script-response-body https://raw.githubusercontent.com/cy2048/QX_Scripts/main/Scripts/XiaoLvRen/NoAds.js
+^https?:\/\/report-online\.sh\.wxgateway\.com\/SdkReport url script-response-body https://raw.githubusercontent.com/cy2048/QX_Scripts/main/XiaoLvRenNoAds2.js
 # 小程序自运营广告位缓存版本（兜底，当前服务端已返回 0）
-^https?:\/\/static\.xzppcd\.com\/user\/advertising\/getAdCacheVersion url script-response-body https://raw.githubusercontent.com/cy2048/QX_Scripts/main/Scripts/XiaoLvRen/NoAds.js
+^https?:\/\/static\.xzppcd\.com\/user\/advertising\/getAdCacheVersion url script-response-body https://raw.githubusercontent.com/cy2048/QX_Scripts/main/XiaoLvRenNoAds2.js
 # 埋点控制配置 —— 关闭 homepageMiniAd/H5Ad 曝光上报
-^https?:\/\/fpp\.xzppcd\.com\/front\/userEventLog\/getControlProperties url script-response-body https://raw.githubusercontent.com/cy2048/QX_Scripts/main/Scripts/XiaoLvRen/NoAds.js
+^https?:\/\/fpp\.xzppcd\.com\/front\/userEventLog\/getControlProperties url script-response-body https://raw.githubusercontent.com/cy2048/QX_Scripts/main/XiaoLvRenNoAds2.js
 # 官方「免广告卡」订单 —— 伪造永久生效，让小程序自己的免广告逻辑生效
-^https?:\/\/fpp\.xzppcd\.com\/user\/adFreeOrder\/queryPageByUser url script-response-body https://raw.githubusercontent.com/cy2048/QX_Scripts/main/Scripts/XiaoLvRen/NoAds.js
+^https?:\/\/fpp\.xzppcd\.com\/user\/adFreeOrder\/queryPageByUser url script-response-body https://raw.githubusercontent.com/cy2048/QX_Scripts/main/XiaoLvRenNoAds2.js
 
-可选（更彻底，但 SDK 会拿到网络错误而非「无广告」，个别版本可能弹一次加载失败提示）:
+可选（更彻底，但 SDK 会收到网络错误而非「无广告」，个别版本可能弹一次加载失败提示）:
 [filter_local]
-host-suffix, playable.qpic.cn, reject
+host, playable.qpic.cn, reject
 
 放行清单（勿加规则）:
 - extshort/minorshort/short.weixin.qq.com   微信 mmtls，小程序包本体
